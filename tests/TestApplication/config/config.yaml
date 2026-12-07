@@ -1,0 +1,15 @@
+imports:
+    - { resource: "services_test.php" }
+
+when@test:
+    services:
+        # The shipped storage keeps limiter counters in cache.app, which survives between test runs and
+        # would let one run exhaust the address limit for the next. In tests each kernel gets its own.
+        cyfrowe_nps.rate_limiter.storage:
+            class: Symfony\Component\RateLimiter\Storage\InMemoryStorage
+
+        # Sylius' Behat services point the clock at a date kept in a file. The plugin's tests move
+        # time with Symfony's ClockSensitiveTrait, which only the stock clock follows.
+        clock:
+            class: Symfony\Component\Clock\Clock
+            public: true

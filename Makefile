@@ -3,7 +3,7 @@ EXEC := $(DC) exec -T -u www-data app
 # Behat boots the kernel itself and needs the test environment, not dev.
 EXEC_TEST := $(DC) exec -T -u www-data -e APP_ENV=test app
 
-.PHONY: build up down destroy sh logs db test-db phpunit-integration phpunit-functional install backend frontend init ecs phpstan phpunit behat static ci integration
+.PHONY: build up down destroy sh logs db test-db test-fixtures phpunit-integration phpunit-functional install backend frontend init ecs phpstan phpunit behat static ci integration
 
 ## Environment
 
@@ -37,13 +37,16 @@ db:
 install: up
 	$(EXEC) composer install --no-interaction
 
+# sylius:install does not reset an existing database when it runs without interaction.
 backend:
-	$(EXEC) tests/Application/bin/console sylius:install --no-interaction
-	$(EXEC) tests/Application/bin/console sylius:fixtures:load default --no-interaction
+	$(EXEC) vendor/bin/console doctrine:database:drop --force --if-exists --no-interaction
+	$(EXEC) vendor/bin/console sylius:install --no-interaction
+	$(EXEC) vendor/bin/console sylius:fixtures:load default --no-interaction
 
 frontend:
-	$(EXEC) bash -c 'cd tests/Application && yarn install'
-	$(EXEC) bash -c 'cd tests/Application && yarn build'
+	$(EXEC) bash -c 'cd vendor/sylius/test-application && yarn install'
+	$(EXEC) bash -c 'cd vendor/sylius/test-application && yarn build'
+	$(EXEC) vendor/bin/console assets:install vendor/sylius/test-application/public
 
 init: build install backend frontend
 
@@ -60,14 +63,18 @@ phpunit:
 
 # Integration tests talk to the database, so they need the test schema in place.
 test-db:
-	$(EXEC_TEST) tests/Application/bin/console doctrine:database:create --if-not-exists --no-interaction
-	$(EXEC_TEST) tests/Application/bin/console doctrine:migrations:migrate --no-interaction
+	$(EXEC_TEST) vendor/bin/console doctrine:database:create --if-not-exists --no-interaction
+	$(EXEC_TEST) vendor/bin/console doctrine:migrations:migrate --no-interaction
 
 phpunit-integration: test-db
 	$(EXEC_TEST) vendor/bin/phpunit --testsuite=integration
 
+# The functional tests need the Sylius fixtures, as CI loads them.
+test-fixtures: test-db
+	$(EXEC_TEST) vendor/bin/console sylius:fixtures:load --no-interaction
+
 .PHONY: phpunit-functional
-phpunit-functional: test-db ## Run the functional test suite
+phpunit-functional: test-fixtures ## Run the functional test suite
 	$(EXEC_TEST) vendor/bin/phpunit --testsuite=functional
 
 behat:

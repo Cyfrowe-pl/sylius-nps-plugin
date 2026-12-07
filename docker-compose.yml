@@ -3,7 +3,7 @@ services:
         build:
             context: .
             args:
-                PHP_VERSION: ${PHP_VERSION:-8.2}
+                PHP_VERSION: ${PHP_VERSION:-8.3}
                 UID: ${UID:-1000}
                 GID: ${GID:-1000}
         environment:
