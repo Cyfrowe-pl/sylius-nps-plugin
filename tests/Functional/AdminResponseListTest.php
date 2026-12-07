@@ -32,7 +32,7 @@ final class AdminResponseListTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertCount(
             0,
-            $crawler->filter('.sylius-grid-table-wrapper tbody tr'),
+            $crawler->filter('[data-test-grid-table-body] tr'),
             'The filters and the figures both read from the answers, so an empty shop must still render.',
         );
     }
@@ -139,7 +139,7 @@ final class AdminResponseListTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', self::PATH);
 
         self::assertResponseIsSuccessful();
-        self::assertSame('33', $crawler->filter('.statistic .value')->first()->text());
+        self::assertSame('33', $crawler->filter('[data-test-nps-index]')->first()->text());
     }
 
     public function testTheSummaryIsRecalculatedForTheFiltersInTheAddress(): void
@@ -153,7 +153,7 @@ final class AdminResponseListTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertSame(
             '-100',
-            $crawler->filter('.statistic .value')->first()->text(),
+            $crawler->filter('[data-test-nps-index]')->first()->text(),
             'The figures answer for what the list is showing, not for everything ever answered.',
         );
     }
@@ -185,7 +185,7 @@ final class AdminResponseListTest extends FunctionalTestCase
             ['New', 'In progress', 'Handled'],
             $crawler->filter('select[name="criteria[handlingStatus][]"] option')->each(static fn (Crawler $option): string => trim($option->text())),
         );
-        self::assertSame('In progress', trim($crawler->filter('tbody .ui.label.yellow')->text()));
+        self::assertSame('In progress', trim($crawler->filter('tbody [data-test-handling-status="in_progress"]')->text()));
         self::assertSelectorTextContains('label[for="criteria_handlingStatus"]', 'Handling status');
     }
 
@@ -214,7 +214,7 @@ final class AdminResponseListTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', self::PATH);
 
         self::assertResponseIsSuccessful();
-        self::assertSame('Skipped', trim($crawler->filter('tbody .ui.label.orange')->text()));
+        self::assertSame('Skipped', trim($crawler->filter('tbody [data-test-survey-status="skipped"]')->text()));
     }
 
     public function testTheStatusFilterAcceptsSeveralStatusesAtOnce(): void
@@ -267,7 +267,7 @@ final class AdminResponseListTest extends FunctionalTestCase
         ]);
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['66.7%', '33.3%'], $crawler->filter('.nps-rates .value')->each(
+        self::assertSame(['66.7%', '33.3%'], $crawler->filter('[data-test-nps-rate]')->each(
             static fn (Crawler $value): string => trim($value->text()),
         ));
     }
@@ -298,10 +298,10 @@ final class AdminResponseListTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', self::PATH, ['criteria' => $criteria]);
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['-', '-'], $crawler->filter('.nps-rates .value')->each(
+        self::assertSame(['-', '-'], $crawler->filter('[data-test-nps-rate]')->each(
             static fn (Crawler $value): string => trim($value->text()),
         ), 'A rate over a set picked by its answers is decided by the filter, not by the customers.');
-        self::assertCount(1, $crawler->filter('.nps-rates-hint'));
+        self::assertCount(1, $crawler->filter('[data-test-nps-rates-hint]'));
     }
 
     public function testTheRatesStayWhileAStatusFilterKeepsEverySurveySent(): void
@@ -317,7 +317,7 @@ final class AdminResponseListTest extends FunctionalTestCase
 
         self::assertResponseIsSuccessful();
         self::assertStringNotContainsString('ORD-SKIPPED', $crawler->html());
-        self::assertSame(['50%', '0%'], $crawler->filter('.nps-rates .value')->each(
+        self::assertSame(['50%', '0%'], $crawler->filter('[data-test-nps-rate]')->each(
             static fn (Crawler $value): string => trim($value->text()),
         ), 'Leaving out surveys never sent takes nothing from the rates.');
     }
@@ -335,10 +335,10 @@ final class AdminResponseListTest extends FunctionalTestCase
         ]]);
 
         self::assertResponseIsSuccessful();
-        self::assertSame(['100%', '0%'], $crawler->filter('.nps-rates .value')->each(
+        self::assertSame(['100%', '0%'], $crawler->filter('[data-test-nps-rate]')->each(
             static fn (Crawler $value): string => trim($value->text()),
         ));
-        self::assertCount(0, $crawler->filter('.nps-rates-hint'));
+        self::assertCount(0, $crawler->filter('[data-test-nps-rates-hint]'));
     }
 
     public function testSubmittingTheFiltersUntouchedKeepsTheRates(): void
@@ -350,7 +350,7 @@ final class AdminResponseListTest extends FunctionalTestCase
         $crawler = $this->client->request('GET', self::PATH);
         $crawler = $this->client->submit($crawler->selectButton('Filter')->form());
 
-        self::assertSame(['50%', '0%'], $crawler->filter('.nps-rates .value')->each(
+        self::assertSame(['50%', '0%'], $crawler->filter('[data-test-nps-rate]')->each(
             static fn (Crawler $value): string => trim($value->text()),
         ), 'Every field of an untouched form arrives empty, and none of them may count as a filter in use.');
     }
@@ -380,7 +380,7 @@ final class AdminResponseListTest extends FunctionalTestCase
         self::assertResponseIsSuccessful();
         self::assertStringContainsString(
             'ORD-FIRST',
-            $crawler->filter('.sylius-grid-table-wrapper tbody tr')->first()->html(),
+            $crawler->filter('[data-test-grid-table-body] tr')->first()->html(),
             'The column reads through a join, so ordering by it has to join as well.',
         );
     }

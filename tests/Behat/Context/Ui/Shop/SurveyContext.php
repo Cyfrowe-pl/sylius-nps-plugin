@@ -78,6 +78,10 @@ final class SurveyContext implements Context
         (new ShopFixture($this->entityManager, $this->cache))->createChannel(self::CHANNEL, 'NPS Behat', self::HOST);
 
         $configuration = new Configuration();
+
+        $configuration->setCurrentLocale('pl_PL');
+
+        $configuration->setFallbackLocale('pl_PL');
         $configuration->setChannelCode(self::CHANNEL);
         $this->entityManager->persist($configuration);
 

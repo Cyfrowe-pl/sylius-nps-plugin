@@ -42,6 +42,10 @@ final class SendSurveyHandlerTest extends IntegrationTestCase
         $this->factory = new SurveyFactory($this->entityManager);
 
         $this->configuration = new Configuration();
+
+        $this->configuration->setCurrentLocale('pl_PL');
+
+        $this->configuration->setFallbackLocale('pl_PL');
         $this->configuration->setChannelCode(self::CHANNEL);
         $this->configuration->setEnabled(true);
         $this->entityManager->persist($this->configuration);

@@ -31,7 +31,7 @@ final class TestEmailButtonTest extends FunctionalTestCase
         self::assertSame('quality@example.com', $email->getTo()[0]->getAddress());
 
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.sylius-flash-message', 'The test email has been sent.');
+        self::assertSelectorTextContains('[data-test-sylius-flash-message]', 'The test email has been sent.');
     }
 
     /**
@@ -73,7 +73,7 @@ final class TestEmailButtonTest extends FunctionalTestCase
         self::assertSame([], self::getMailerEvents());
 
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.sylius-flash-message', 'Enter a valid address to send the test to.');
+        self::assertSelectorTextContains('[data-test-sylius-flash-message]', 'Enter a valid address to send the test to.');
     }
 
     public function testTheLinksInATestEmailCannotScoreARealSurvey(): void
@@ -140,7 +140,7 @@ final class TestEmailButtonTest extends FunctionalTestCase
         self::assertSame([], self::getMailerEvents());
 
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.sylius-flash-message', 'The test email could not be built.');
+        self::assertSelectorTextContains('[data-test-sylius-flash-message]', 'The test email could not be built.');
     }
 
     public function testItWillNotSendTheVisitorOffToAnotherSite(): void
@@ -174,6 +174,8 @@ final class TestEmailButtonTest extends FunctionalTestCase
     private function saveAConfigurationWithItsOwnSubject(): Configuration
     {
         $configuration = new Configuration();
+        $configuration->setCurrentLocale('pl_PL');
+        $configuration->setFallbackLocale('pl_PL');
         $configuration->setChannelCode('NPS_FUNCTIONAL');
 
         foreach ($this->localesTheFormOffers() as $locale) {
