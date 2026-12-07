@@ -65,21 +65,14 @@ final class CyfroweSyliusNpsExtension extends AbstractResourceExtension implemen
         $container->prependExtensionConfig('sylius_resource', $resources['sylius_resource']);
         $container->addResource(new FileResource($resourcesFile));
 
-        // The figures belong above the list, between its header and the grid itself. Sylius renders
-        // the index page from UI events, so a block of our own slots in without taking over the
-        // template - and the block is handed the index context, grid view included.
-        $container->prependExtensionConfig('sylius_ui', [
-            'events' => [
-                'cyfrowe_nps.admin.survey.index' => [
-                    'blocks' => [
-                        'nps_summary' => [
-                            'template' => '@CyfroweSyliusNpsPlugin/admin/survey/_summary.html.twig',
-                            'priority' => 12,
-                        ],
-                    ],
-                ],
-            ],
-        ]);
+        // Sylius renders the admin pages from Twig hooks. The plugin's routes give them prefixes of
+        // its own, so the hookables below slot in without taking over any template.
+        $hooksFile = __DIR__ . '/../../config/twig_hooks/admin.yaml';
+
+        /** @var array{sylius_twig_hooks: array<string, mixed>} $hooks */
+        $hooks = Yaml::parseFile($hooksFile);
+        $container->prependExtensionConfig('sylius_twig_hooks', $hooks['sylius_twig_hooks']);
+        $container->addResource(new FileResource($hooksFile));
 
         // Sylius maps filter templates by type name, so the types this package adds need one.
         $container->prependExtensionConfig('sylius_grid', [

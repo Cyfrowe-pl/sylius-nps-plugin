@@ -19,7 +19,7 @@ sylius_grid:
                     path: enabled
                     sortable: ~
                     options:
-                        template: "@SyliusUi/Grid/Field/enabled.html.twig"
+                        template: "@SyliusAdmin/shared/grid/field/boolean.html.twig"
                 delayDays:
                     type: string
                     label: cyfrowe_nps.ui.delay_days
@@ -31,7 +31,7 @@ sylius_grid:
                     label: cyfrowe_nps.ui.notifications
                     path: notifyEnabled
                     options:
-                        template: "@SyliusUi/Grid/Field/enabled.html.twig"
+                        template: "@SyliusAdmin/shared/grid/field/boolean.html.twig"
             filters:
                 channelCode:
                     type: string

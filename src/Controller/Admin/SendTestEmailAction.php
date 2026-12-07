@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace Cyfrowe\SyliusNpsPlugin\Controller\Admin;
 
-use Cyfrowe\SyliusNpsPlugin\Entity\Configuration;
 use Cyfrowe\SyliusNpsPlugin\Entity\ConfigurationInterface;
 use Cyfrowe\SyliusNpsPlugin\Form\Type\ConfigurationType;
 use Cyfrowe\SyliusNpsPlugin\Mailer\TestEmailSender;
+use Sylius\Resource\Factory\FactoryInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +31,8 @@ final class SendTestEmailAction
         private readonly FormFactoryInterface $formFactory,
         private readonly TestEmailSender $sender,
         private readonly UrlGeneratorInterface $urlGenerator,
+        /** @var FactoryInterface<ConfigurationInterface> */
+        private readonly FactoryInterface $configurationFactory,
     ) {
     }
 
@@ -40,7 +42,7 @@ final class SendTestEmailAction
         // directly to the form, so isValid() still catches it with no validation groups at all.
         // The method follows the request, because a form only accepts a submission made with
         // its own method - and the button posts the create form as POST, the edit form as PUT.
-        $form = $this->formFactory->create(ConfigurationType::class, new Configuration(), [
+        $form = $this->formFactory->create(ConfigurationType::class, $this->configurationFactory->createNew(), [
             'validation_groups' => false,
             'method' => $request->getMethod(),
         ]);
