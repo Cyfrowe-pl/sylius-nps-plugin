@@ -4,6 +4,7 @@ on:
     push:
         branches:
             - develop
+            - develop1.14
             - master
     pull_request: ~
     release:
