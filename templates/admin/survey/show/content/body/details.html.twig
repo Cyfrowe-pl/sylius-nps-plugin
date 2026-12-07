@@ -1,0 +1,92 @@
+{% set survey = hookable_metadata.context.survey %}
+{% set contents = hookable_metadata.context.contents|default(null) %}
+{% set colours = { 'promoter': 'text-green', 'passive': 'text-secondary', 'detractor': 'text-red' } %}
+{% set category = survey.score is not null ? nps_score_category(survey.score) : null %}
+
+<div class="col-lg-8">
+    <div class="card mb-3">
+        <div class="card-body">
+            {% if category is not null %}
+                <div class="mb-3">
+                    <div class="h1 mb-0 {{ colours[category] }}" {{ sylius_test_html_attribute('score') }}>{{ survey.score }}</div>
+                    <div class="subheader">{{ ('cyfrowe_nps.ui.categories.' ~ category)|trans }}</div>
+                </div>
+            {% endif %}
+
+            <table class="table table-sm table-borderless mb-0">
+                <tbody>
+                    <tr>
+                        <td class="text-secondary">{{ 'cyfrowe_nps.ui.customer_email'|trans }}</td>
+                        <td>{{ survey.customer ? survey.customer.email : '-' }}</td>
+                    </tr>
+                    {% if survey.customer and survey.customer.fullName is not empty %}
+                        <tr>
+                            <td class="text-secondary">{{ 'cyfrowe_nps.ui.customer_name'|trans }}</td>
+                            <td>{{ survey.customer.fullName }}</td>
+                        </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-secondary">{{ 'cyfrowe_nps.ui.order_number'|trans }}</td>
+                        <td>
+                            {% if survey.order %}
+                                <a href="{{ path('sylius_admin_order_show', { 'id': survey.order.id }) }}">{{ survey.orderNumber }}</a>
+                            {% else %}
+                                {{ survey.orderNumber ?? '-' }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% if survey.orderTotal is not null %}
+                        <tr>
+                            <td class="text-secondary">{{ 'cyfrowe_nps.ui.order_total'|trans }}</td>
+                            <td>{{ survey.orderTotal|sylius_format_money(survey.currencyCode, app.user.localeCode) }}</td>
+                        </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-secondary">{{ 'cyfrowe_nps.ui.shipping_method'|trans }}</td>
+                        <td>{{ survey.shippingMethodName ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary">{{ 'cyfrowe_nps.ui.channel'|trans }}</td>
+                        <td>{{ survey.channelCode ?? '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary">{{ 'cyfrowe_nps.ui.survey_status'|trans }}</td>
+                        <td>{{ include('@CyfroweSyliusNpsPlugin/admin/survey/grid/field/status.html.twig', { 'data': survey.status }) }}</td>
+                    </tr>
+                    {% if survey.skipReason is not null %}
+                        <tr>
+                            <td class="text-secondary">{{ 'cyfrowe_nps.ui.skip_reason'|trans }}</td>
+                            <td>{{ survey.skipReason|trans }}</td>
+                        </tr>
+                    {% endif %}
+                    <tr>
+                        <td class="text-secondary">{{ 'cyfrowe_nps.ui.sent_at'|trans }}</td>
+                        <td>{{ survey.sentAt ? survey.sentAt|date('d.m.Y H:i') : '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary">{{ 'cyfrowe_nps.ui.scored_at'|trans }}</td>
+                        <td>{{ survey.scoreSetAt ? survey.scoreSetAt|date('d.m.Y H:i') : '-' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="text-secondary">{{ 'cyfrowe_nps.ui.completed_at'|trans }}</td>
+                        <td>{{ survey.completedAt ? survey.completedAt|date('d.m.Y H:i') : '-' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h3 class="card-title">{{ 'cyfrowe_nps.ui.question'|trans }}</h3>
+            <p>{{ contents.mainQuestion|default(null) ?: 'cyfrowe_nps.email.survey.main_question'|trans([], null, survey.localeCode) }}</p>
+
+            <h3 class="card-title">{{ 'cyfrowe_nps.ui.answer'|trans }}</h3>
+            {% if survey.comment is not empty %}
+                <p>{{ survey.comment|nl2br }}</p>
+            {% else %}
+                <p class="text-secondary">{{ 'cyfrowe_nps.ui.no_comment'|trans }}</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
