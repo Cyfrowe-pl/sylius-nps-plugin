@@ -1,13 +1,20 @@
 {
     "name": "cyfrowe/sylius-nps-plugin",
     "type": "sylius-plugin",
-    "description": "NPS survey plugin for Sylius: sends a survey after shipping or delivery, collects scores and comments, reports the score in the admin panel.",
-    "keywords": [
-        "sylius",
-        "sylius-plugin",
-        "nps"
-    ],
+    "description": "Net Promoter Score surveys for Sylius: automatic post-order survey email, score collection and NPS report in the admin panel.",
+    "keywords": ["sylius", "sylius-plugin", "nps", "net-promoter-score", "survey", "customer-satisfaction"],
     "license": "MIT",
+    "homepage": "https://github.com/Cyfrowe-pl/sylius-nps-plugin",
+    "authors": [
+        {
+            "name": "Cyfrowe.pl Sp. z o.o.",
+            "homepage": "https://www.cyfrowe.pl"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/Cyfrowe-pl/sylius-nps-plugin/issues",
+        "source": "https://github.com/Cyfrowe-pl/sylius-nps-plugin"
+    },
     "require": {
         "php": "^8.2",
         "sylius/sylius": "~1.14.0",
