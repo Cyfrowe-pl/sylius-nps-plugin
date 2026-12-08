@@ -1,0 +1,75 @@
+sylius_twig_hooks:
+    hooks:
+        'cyfrowe_nps.admin.survey.index.content.header.title_block':
+            title:
+                template: '@SyliusAdmin/shared/crud/common/content/header/title_block/title.html.twig'
+                configuration:
+                    icon: 'tabler:bubble-text'
+                    subheader: cyfrowe_nps.ui.responses_subheader
+                priority: 100
+
+        # The figures belong above the list, before its filters. The grid view the list was built
+        # from comes with the index context.
+        'cyfrowe_nps.admin.survey.index.content.grid':
+            nps_summary:
+                template: '@CyfroweSyliusNpsPlugin/admin/survey/_summary.html.twig'
+                priority: 300
+
+        'cyfrowe_nps.admin.channel_configuration.index.content.header.title_block':
+            title:
+                template: '@SyliusAdmin/shared/crud/common/content/header/title_block/title.html.twig'
+                configuration:
+                    icon: 'tabler:settings'
+                    subheader: cyfrowe_nps.ui.settings_subheader
+                priority: 100
+
+        'cyfrowe_nps.admin.channel_configuration.create.content.header.title_block':
+            title:
+                template: '@SyliusAdmin/shared/crud/create/content/header/title_block/title.html.twig'
+                configuration:
+                    header: cyfrowe_nps.ui.new_channel_configuration
+                priority: 100
+
+        'cyfrowe_nps.admin.channel_configuration.update.content.header':
+            breadcrumbs:
+                template: '@SyliusAdmin/shared/crud/update/content/header/breadcrumbs.html.twig'
+                configuration:
+                    rendered_field: channelCode
+                priority: 100
+
+        'cyfrowe_nps.admin.channel_configuration.update.content.header.title_block':
+            title:
+                template: '@SyliusAdmin/shared/crud/update/content/header/title_block/title.html.twig'
+                configuration:
+                    header: cyfrowe_nps.ui.edit_channel_configuration
+                priority: 100
+
+        'cyfrowe_nps.admin.survey.show':
+            sidebar:
+                template: '@SyliusAdmin/shared/crud/common/sidebar.html.twig'
+                priority: 200
+            navbar:
+                template: '@SyliusAdmin/shared/crud/common/navbar.html.twig'
+                priority: 100
+            content:
+                template: '@SyliusAdmin/shared/crud/common/content.html.twig'
+                priority: 0
+
+        'cyfrowe_nps.admin.survey.show.content':
+            flashes:
+                template: '@SyliusAdmin/shared/crud/common/content/flashes.html.twig'
+                priority: 300
+            header:
+                template: '@CyfroweSyliusNpsPlugin/admin/survey/show/content/header.html.twig'
+                priority: 200
+            body:
+                template: '@CyfroweSyliusNpsPlugin/admin/survey/show/content/body.html.twig'
+                priority: 100
+
+        'cyfrowe_nps.admin.survey.show.content.body':
+            details:
+                template: '@CyfroweSyliusNpsPlugin/admin/survey/show/content/body/details.html.twig'
+                priority: 200
+            handling:
+                template: '@CyfroweSyliusNpsPlugin/admin/survey/show/content/body/handling.html.twig'
+                priority: 100

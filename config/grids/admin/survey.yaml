@@ -112,16 +112,12 @@ sylius_grid:
                     form_options:
                         class: Cyfrowe\SyliusNpsPlugin\Entity\SurveyStatus
                         multiple: true
-                        attr:
-                            class: ui fluid search selection dropdown
                 handlingStatus:
                     type: cyfrowe_nps_enum
                     label: cyfrowe_nps.ui.handling_status
                     form_options:
                         class: Cyfrowe\SyliusNpsPlugin\Entity\HandlingStatus
                         multiple: true
-                        attr:
-                            class: ui fluid search selection dropdown
                 comment:
                     type: cyfrowe_nps_presence
                     label: cyfrowe_nps.ui.comment
@@ -137,7 +133,7 @@ sylius_grid:
                     export_csv:
                         type: cyfrowe_nps_export
                         label: cyfrowe_nps.ui.export_csv
-                        icon: download
+                        icon: 'tabler:download'
                         options:
                             link:
                                 route: cyfrowe_nps_admin_survey_export_csv

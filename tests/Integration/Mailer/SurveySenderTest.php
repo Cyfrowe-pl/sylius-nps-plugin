@@ -317,6 +317,8 @@ final class SurveySenderTest extends IntegrationTestCase
     private function configureChannel(bool $enabled = true): Configuration
     {
         $configuration = new Configuration();
+        $configuration->setCurrentLocale('pl_PL');
+        $configuration->setFallbackLocale('pl_PL');
         $configuration->setChannelCode(self::CHANNEL);
         $configuration->setEnabled($enabled);
 

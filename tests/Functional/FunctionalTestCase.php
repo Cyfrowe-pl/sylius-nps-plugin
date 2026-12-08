@@ -8,7 +8,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Sylius\Component\Core\Model\AdminUser;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 use Tests\Cyfrowe\SyliusNpsPlugin\Integration\ShopFixture;
 
@@ -73,7 +72,6 @@ abstract class FunctionalTestCase extends WebTestCase
         $this->entityManager->persist($admin);
         $this->entityManager->flush();
 
-        assert($admin instanceof UserInterface);
         $this->client->loginUser($admin, 'admin');
     }
 }

@@ -11,12 +11,19 @@ the admin panel.
 | | |
 | :---- | :---- |
 | PHP | ^8.2 |
-| Sylius | ~1.14.0 |
-| Symfony | ^6.4 |
+| Sylius | ^2.0.4 |
+| Symfony | ^6.4, ^7.1 or ^8.0 |
 | Database | MySQL 8 or MariaDB 10.11+ (PostgreSQL is not supported) |
 | Also | a scheduler for two console commands (cron is enough) |
 
 A message queue is optional: without one the emails are sent straight from the command.
+
+For Sylius 1.14 use version 1.x of the package (`composer require cyfrowe/sylius-nps-plugin:^1.0`),
+maintained on the `develop1.14` branch. Coming from 1.x, read [UPGRADE-2.0.md](UPGRADE-2.0.md).
+
+CI tests the package on Sylius 2.3. Sylius 2.0 and 2.1 are out of support and every release of
+them carries security advisories, so Composer refuses to install them unless the shop turns its
+advisory blocking off; the package itself still works on them.
 
 ## Installation
 
@@ -137,7 +144,7 @@ channels, run it on port 80 or add the port to the links by hand.
 Out of the box the emails use the Sylius email layout: the Sylius logo and a link to sylius.com in
 the footer, or your own branding if the shop already overrides that layout
 (`templates/bundles/SyliusCoreBundle/Email/layout.html.twig` or
-`templates/bundles/SyliusShopBundle/Email/layout.html.twig`). To frame them differently, point the
+`templates/bundles/SyliusShopBundle/email/layout.html.twig`). To frame them differently, point the
 plugin at another layout:
 
 ```yaml
@@ -278,7 +285,7 @@ layout:
 ```yaml
 cyfrowe_sylius_nps:
     email:
-        layout: '@SyliusShop/Email/layout.html.twig'
+        layout: '@SyliusShop/email/layout.html.twig'
 ```
 
 The default follows the Sylius email layout, including any override of it in `templates/bundles/`.
@@ -326,7 +333,7 @@ The package ships the shop routes the survey link points at, wrapped in your sto
 ```yaml
 cyfrowe_sylius_nps:
     shop:
-        layout: '@SyliusShop/layout.html.twig'
+        layout: '@SyliusShop/shared/layout/base.html.twig'
 ```
 
 The survey templates extend that layout and override three of its blocks, so a layout of your own
@@ -477,6 +484,28 @@ grace window. The **Send test email** button sits here too - see
 **None of it has a default tied to any particular shop.** The notification address in particular
 starts empty: no package can guess where a shop reads its complaints.
 
+### Changing the admin pages
+
+The admin pages are built from Sylius Twig hooks, so a section can be added, replaced or switched
+off in `sylius_twig_hooks` configuration without overriding a whole template:
+
+| Page | Hook | Hookables |
+| :---- | :---- | :---- |
+| List of responses | `cyfrowe_nps.admin.survey.index.content.grid` | `nps_summary` (the figures above the list) and the stock `filters`, `data_table` |
+| One response | `cyfrowe_nps.admin.survey.show.content.body` | `details`, `handling` |
+
+The list and the settings screens use the stock Sylius CRUD pages with the prefixes
+`cyfrowe_nps.admin.survey` and `cyfrowe_nps.admin.channel_configuration`, so every hook those pages
+have can be addressed under them. For example, to drop the handling form from the response card:
+
+```yaml
+sylius_twig_hooks:
+    hooks:
+        'cyfrowe_nps.admin.survey.show.content.body':
+            handling:
+                enabled: false
+```
+
 ## Exporting the responses
 
 The **Export CSV** button above the response list writes the file the list is currently showing -
@@ -590,8 +619,8 @@ UPDATE cyfrowe_nps_survey SET critical_attempts = 0 WHERE id = 123;
 
 ## Development
 
-Everything runs in Docker — the package needs PHP 8.2+, and the image brings it along with
-a Sylius test application, so nothing has to be installed on the host.
+Everything runs in Docker — the image brings PHP and Node.js, and the Sylius test application
+comes from the `sylius/test-application` package, so nothing has to be installed on the host.
 
 ```bash
 make init     # build the image, install dependencies, set up the test shop
@@ -645,13 +674,17 @@ owned by you, not by root, on Linux as well as macOS.
 | Variable | Default | Purpose |
 | :---- | :---- | :---- |
 | `UID` / `GID` | your own ids | who owns the files the container creates |
-| `PHP_VERSION` | `8.2` | PHP inside the container; the lowest version the package supports |
+| `PHP_VERSION` | `8.3` | PHP inside the container; the lowest version the newest Sylius accepts |
 | `HTTP_PORT` | `8080` | the test shop; 80 is left free for other projects |
 | `MYSQL_PORT` | `3307` | MySQL; 3306 is left free for other projects |
 
-To check the package against a newer PHP, set `PHP_VERSION=8.3` in `.env` and run `make build`
-again. CI runs PHP 8.2 and 8.3 on MySQL 8.4, and PHP 8.2 on MariaDB 10.11, on every pull request
-and every push to `develop` and `master`.
+To check the package against another PHP, set `PHP_VERSION` in `.env` (8.4 for Symfony 8) and run
+`make build` again. CI runs Sylius 2.3 with Symfony 6.4 and 7.4 on MySQL 8.4, Symfony 7.4 on
+MariaDB 10.11, and Symfony 8 on PHP 8.4, on every pull request and every push to `develop` and
+`master`. Behat does not install with Symfony 8 yet, so that job runs PHPUnit only.
+
+The functional tests expect the Sylius fixtures in the test database, as CI loads them, so
+`make phpunit-functional` loads them first.
 
 ## License
 

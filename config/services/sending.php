@@ -97,6 +97,7 @@ return static function (ContainerConfigurator $container): void {
             service('form.factory'),
             service('cyfrowe_nps.mailer.test_email_sender'),
             service('router'),
+            service('cyfrowe_nps.factory.channel_configuration'),
         ])
     ;
 

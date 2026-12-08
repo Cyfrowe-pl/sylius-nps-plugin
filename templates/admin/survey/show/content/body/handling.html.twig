@@ -1,0 +1,24 @@
+{% set survey = hookable_metadata.context.survey %}
+{% set form = hookable_metadata.context.form %}
+
+{% form_theme form '@SyliusAdmin/shared/form_theme.html.twig' %}
+
+<div class="col-lg-4">
+    <div class="card">
+        <div class="card-body">
+            <h3 class="card-title">{{ 'cyfrowe_nps.ui.handling'|trans }}</h3>
+
+            {{ form_start(form, { 'action': path('cyfrowe_nps_admin_survey_handling', { 'id': survey.id }) }) }}
+                {{ form_row(form.handlingStatus) }}
+                {{ form_row(form.internalNote) }}
+
+                <div class="mb-3">
+                    <div class="form-label">{{ 'cyfrowe_nps.ui.handled_by'|trans }}</div>
+                    <div>{{ survey.handledBy ?? '-' }}</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">{{ 'cyfrowe_nps.ui.save'|trans }}</button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+</div>

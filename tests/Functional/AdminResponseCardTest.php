@@ -49,7 +49,7 @@ final class AdminResponseCardTest extends FunctionalTestCase
         $card = $this->client->request('GET', $this->cardPath($survey));
 
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('Skipped', $card->filter('.ui.label.orange')->text());
+        self::assertStringContainsString('Skipped', $card->filter('[data-test-survey-status="skipped"]')->text());
         self::assertStringContainsString('A survey went to this customer recently', $card->html());
     }
 
@@ -62,7 +62,7 @@ final class AdminResponseCardTest extends FunctionalTestCase
         $card = $this->client->request('GET', $this->cardPath($survey));
 
         self::assertResponseIsSuccessful();
-        self::assertStringContainsString('Scored', $card->filter('.ui.label.teal')->text());
+        self::assertStringContainsString('Scored', $card->filter('[data-test-survey-status="scored"]')->text());
         self::assertStringNotContainsString('Reason for skipping', $card->html());
     }
 
@@ -97,7 +97,7 @@ final class AdminResponseCardTest extends FunctionalTestCase
 
         self::assertResponseRedirects();
         $this->client->followRedirect();
-        self::assertSelectorTextContains('.sylius-flash-message', 'The status and note have been saved.');
+        self::assertSelectorTextContains('[data-test-sylius-flash-message]', 'The status and note have been saved.');
 
         $saved = $this->reload($id);
         self::assertSame(HandlingStatus::Done, $saved->getHandlingStatus());

@@ -1,0 +1,24 @@
+{% import '@SyliusAdmin/shared/helper/header.html.twig' as header %}
+{% import '@SyliusAdmin/shared/helper/button.html.twig' as button %}
+{% from '@SyliusAdmin/shared/helper/breadcrumbs.html.twig' import breadcrumbs %}
+
+{% set survey = hookable_metadata.context.survey %}
+
+<div class="page-header">
+    <div class="container-xl">
+        {{ breadcrumbs([
+            { name: 'sylius.ui.dashboard', url: path('sylius_admin_dashboard'), active: false },
+            { name: 'cyfrowe_nps.ui.surveys', url: path('cyfrowe_nps_admin_survey_index'), active: false },
+            { name: 'cyfrowe_nps.ui.response', active: true },
+        ]) }}
+
+        <div class="row mt-3 row-gap-2">
+            <div class="col-12 col-md">
+                {{ header.h1('cyfrowe_nps.ui.response'|trans, 'tabler:bubble-text', survey.orderNumber) }}
+            </div>
+            <div class="col-12 col-md-auto">
+                {{ button.default({ url: path('cyfrowe_nps_admin_survey_index'), text: 'cyfrowe_nps.ui.back_to_list'|trans, icon: 'tabler:arrow-left' }) }}
+            </div>
+        </div>
+    </div>
+</div>

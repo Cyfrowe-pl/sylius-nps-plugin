@@ -17,22 +17,30 @@ final class AdminMenuBuilder
         $nps = $event->getMenu()
             ->addChild('cyfrowe_nps')
             ->setLabel('cyfrowe_nps.ui.nps')
+            ->setLabelAttribute('icon', 'tabler:heart-handshake')
         ;
 
         $nps
             ->addChild('cyfrowe_nps_responses', [
                 'route' => 'cyfrowe_nps_admin_survey_index',
+                'extras' => ['routes' => [
+                    ['route' => 'cyfrowe_nps_admin_survey_show'],
+                ]],
             ])
             ->setLabel('cyfrowe_nps.ui.responses')
-            ->setLabelAttribute('icon', 'comments')
+            ->setLabelAttribute('icon', 'tabler:bubble-text')
         ;
 
         $nps
             ->addChild('cyfrowe_nps_configuration', [
                 'route' => 'cyfrowe_nps_admin_channel_configuration_index',
+                'extras' => ['routes' => [
+                    ['route' => 'cyfrowe_nps_admin_channel_configuration_create'],
+                    ['route' => 'cyfrowe_nps_admin_channel_configuration_update'],
+                ]],
             ])
             ->setLabel('cyfrowe_nps.ui.settings')
-            ->setLabelAttribute('icon', 'cog')
+            ->setLabelAttribute('icon', 'tabler:settings')
         ;
     }
 }

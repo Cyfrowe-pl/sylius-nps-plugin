@@ -8,11 +8,13 @@ parameters:
         - tests/Integration
         - tests/Functional
 
-    excludePaths:
-        # Test dependencies
-        - 'tests/Application/app/**.php'
-        - 'tests/Application/src/**.php'
-
     ignoreErrors:
         - '/Parameter #1 \$configuration of method Symfony\\Component\\DependencyInjection\\Extension\\Extension::processConfiguration\(\) expects Symfony\\Component\\Config\\Definition\\ConfigurationInterface, Symfony\\Component\\Config\\Definition\\ConfigurationInterface\|null given\./'
         - identifier: missingType.iterableValue
+        # Symfony 7.4 types the root node as an array node, 6.4 does not, so the assert has to stay.
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/DependencyInjection/Configuration.php
+        -
+            identifier: instanceof.alwaysTrue
+            path: src/DependencyInjection/Configuration.php

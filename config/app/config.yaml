@@ -11,6 +11,7 @@ sylius_resource:
             classes:
                 model: Cyfrowe\SyliusNpsPlugin\Entity\Configuration
                 interface: Cyfrowe\SyliusNpsPlugin\Entity\ConfigurationInterface
+                factory: Sylius\Resource\Factory\TranslatableFactory
                 form: Cyfrowe\SyliusNpsPlugin\Form\Type\ConfigurationType
             translation:
                 classes:

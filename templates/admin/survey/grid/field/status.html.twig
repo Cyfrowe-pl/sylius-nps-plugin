@@ -1,4 +1,4 @@
-{% set colours = {'pending': 'grey', 'queued': 'grey', 'sent': 'blue', 'scored': 'teal', 'completed': 'green', 'skipped': 'orange'} %}
-<span class="ui label {{ colours[data.value] ?? 'grey' }}">
+{% set colours = {'sent': 'bg-blue-lt', 'scored': 'bg-cyan-lt', 'completed': 'bg-green-lt', 'skipped': 'bg-orange-lt'} %}
+<span class="badge {{ colours[data.value] ?? '' }}" {{ sylius_test_html_attribute('survey-status', data.value) }}>
     {{ data|trans }}
 </span>
