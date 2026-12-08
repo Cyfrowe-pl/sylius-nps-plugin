@@ -76,6 +76,8 @@ final class AnsweringTest extends FunctionalTestCase
     public function testTheThankYouPageShowsTheChannelsThankYouTextLineByLine(): void
     {
         $configuration = new Configuration();
+        $configuration->setCurrentLocale('pl_PL');
+        $configuration->setFallbackLocale('pl_PL');
         $configuration->setChannelCode('NPS_FUNCTIONAL');
         $configuration->getTranslation('pl_PL')->setThankYouText("Thank you for your feedback.\nSee you <b>soon</b>.");
         $this->entityManager->persist($configuration);
@@ -85,13 +87,15 @@ final class AnsweringTest extends FunctionalTestCase
 
         self::assertSame(
             'Thank you for your feedback.<br>' . "\n" . 'See you &lt;b&gt;soon&lt;/b&gt;.',
-            trim($crawler->filter('.ui.success.message')->html()),
+            trim($crawler->filter('[data-test-survey-message]')->html()),
         );
     }
 
     public function testTheThankYouPageFallsBackToTheDefaultTextWhenTheChannelHasNone(): void
     {
         $configuration = new Configuration();
+        $configuration->setCurrentLocale('pl_PL');
+        $configuration->setFallbackLocale('pl_PL');
         $configuration->setChannelCode('NPS_FUNCTIONAL');
         $configuration->getTranslation('pl_PL')->setThankYouText('');
         $this->entityManager->persist($configuration);
@@ -99,7 +103,7 @@ final class AnsweringTest extends FunctionalTestCase
 
         $crawler = $this->finishSurvey();
 
-        self::assertSame('Dziękujemy za Twój czas', trim($crawler->filter('.ui.success.message')->text()));
+        self::assertSame('Dziękujemy za Twój czas', trim($crawler->filter('[data-test-survey-message]')->text()));
     }
 
     public function testTheFormCarriesBothWordingsSoTheQuestionCanSwapWithoutAReload(): void
@@ -229,6 +233,8 @@ final class AnsweringTest extends FunctionalTestCase
     private function configureChannelWithDistinctQuestions(): void
     {
         $configuration = new Configuration();
+        $configuration->setCurrentLocale('pl_PL');
+        $configuration->setFallbackLocale('pl_PL');
         $configuration->setChannelCode('NPS_FUNCTIONAL');
 
         $translation = $configuration->getTranslation('pl_PL');

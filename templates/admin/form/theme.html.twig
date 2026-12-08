@@ -1,21 +1,9 @@
 {% block _cyfrowe_nps_configuration_translations_row %}
-    {% import '@SyliusUi/Macro/flags.html.twig' as flags %}
+    {% import '@SyliusAdmin/shared/helper/translations.html.twig' as translations %}
 
-    <h4 class="ui dividing header">{{ form_label(form) }}</h4>
-
-    <div class="ui styled fluid accordion">
-        {% for translation in form %}
-            <div data-locale="{{ translation.vars.name }}">
-                <div class="title{% if loop.first %} active{% endif %}">
-                    <i class="dropdown icon"></i>
-                    {{ flags.fromLocaleCode(translation.vars.name) }} {{ translation.vars.name|sylius_locale_name }}
-                </div>
-                <div class="ui content{% if loop.first %} active{% endif %}">
-                    {{ form_widget(translation) }}
-                </div>
-            </div>
-        {% endfor %}
+    <div class="mb-3">
+        {{ form_label(form) }}
+        {{ translations.default(form, null, { accordion_id: 'cyfrowe-nps-translations' }) }}
+        {{- form_errors(form) -}}
     </div>
-
-    {{- form_errors(form) -}}
 {% endblock %}

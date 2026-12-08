@@ -187,7 +187,7 @@ class Survey implements SurveyInterface
 
     public function setQualifiedAt(?\DateTimeInterface $qualifiedAt): void
     {
-        $this->qualifiedAt = $qualifiedAt;
+        $this->qualifiedAt = self::mutable($qualifiedAt);
     }
 
     public function getSentAt(): ?\DateTimeInterface
@@ -197,7 +197,7 @@ class Survey implements SurveyInterface
 
     public function setSentAt(?\DateTimeInterface $sentAt): void
     {
-        $this->sentAt = $sentAt;
+        $this->sentAt = self::mutable($sentAt);
     }
 
     public function getExpiresAt(): ?\DateTimeInterface
@@ -207,7 +207,7 @@ class Survey implements SurveyInterface
 
     public function setExpiresAt(?\DateTimeInterface $expiresAt): void
     {
-        $this->expiresAt = $expiresAt;
+        $this->expiresAt = self::mutable($expiresAt);
     }
 
     public function isExpired(\DateTimeInterface $at): bool
@@ -232,7 +232,7 @@ class Survey implements SurveyInterface
 
     public function setScoreSetAt(?\DateTimeInterface $scoreSetAt): void
     {
-        $this->scoreSetAt = $scoreSetAt;
+        $this->scoreSetAt = self::mutable($scoreSetAt);
     }
 
     public function getComment(): ?string
@@ -252,7 +252,7 @@ class Survey implements SurveyInterface
 
     public function setCompletedAt(?\DateTimeInterface $completedAt): void
     {
-        $this->completedAt = $completedAt;
+        $this->completedAt = self::mutable($completedAt);
     }
 
     public function isCompleted(): bool
@@ -317,7 +317,7 @@ class Survey implements SurveyInterface
 
     public function setCriticalNotifiedAt(?\DateTimeInterface $criticalNotifiedAt): void
     {
-        $this->criticalNotifiedAt = $criticalNotifiedAt;
+        $this->criticalNotifiedAt = self::mutable($criticalNotifiedAt);
     }
 
     public function getCriticalCommentNotifiedAt(): ?\DateTimeInterface
@@ -327,7 +327,7 @@ class Survey implements SurveyInterface
 
     public function setCriticalCommentNotifiedAt(?\DateTimeInterface $criticalCommentNotifiedAt): void
     {
-        $this->criticalCommentNotifiedAt = $criticalCommentNotifiedAt;
+        $this->criticalCommentNotifiedAt = self::mutable($criticalCommentNotifiedAt);
     }
 
     public function getCriticalCorrectionNotifiedAt(): ?\DateTimeInterface
@@ -337,7 +337,7 @@ class Survey implements SurveyInterface
 
     public function setCriticalCorrectionNotifiedAt(?\DateTimeInterface $criticalCorrectionNotifiedAt): void
     {
-        $this->criticalCorrectionNotifiedAt = $criticalCorrectionNotifiedAt;
+        $this->criticalCorrectionNotifiedAt = self::mutable($criticalCorrectionNotifiedAt);
     }
 
     public function getCriticalAttempts(): int
@@ -348,5 +348,14 @@ class Survey implements SurveyInterface
     public function setCriticalAttempts(int $criticalAttempts): void
     {
         $this->criticalAttempts = $criticalAttempts;
+    }
+
+    /**
+     * The columns are mapped as "datetime", which DBAL 4 only accepts as a mutable DateTime. Callers
+     * hand in whatever their clock gives them, usually an immutable one, so it is converted here.
+     */
+    private static function mutable(?\DateTimeInterface $value): ?\DateTime
+    {
+        return null === $value ? null : \DateTime::createFromInterface($value);
     }
 }

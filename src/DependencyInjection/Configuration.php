@@ -29,7 +29,7 @@ final class Configuration implements ConfigurationInterface
         $email->addDefaultsIfNotSet();
         $email->children()
             ->scalarNode('layout')
-            ->defaultValue('@SyliusShop/Email/layout.html.twig')
+            ->defaultValue('@SyliusShop/email/layout.html.twig')
             ->cannotBeEmpty()
             ->info('The layout the survey email is wrapped in. Point it at your own when the shop brands its emails somewhere other than the stock Sylius layout.')
         ;
@@ -52,7 +52,7 @@ final class Configuration implements ConfigurationInterface
         $shop->addDefaultsIfNotSet();
         $shop->children()
             ->scalarNode('layout')
-            ->defaultValue('@SyliusShop/layout.html.twig')
+            ->defaultValue('@SyliusShop/shared/layout/base.html.twig')
             ->cannotBeEmpty()
             ->info('The layout the survey pages are wrapped in. Point it at your own when the storefront is not the stock Sylius shop.')
         ;

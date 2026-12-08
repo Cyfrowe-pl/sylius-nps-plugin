@@ -3,15 +3,13 @@ cyfrowe_nps_admin_survey:
         alias: cyfrowe_nps.survey
         path: nps/responses
         section: admin
-        templates: "@SyliusAdmin/Crud"
+        templates: "@SyliusAdmin\\shared\\crud"
         only: ['index']
         grid: cyfrowe_nps_admin_survey
         permission: true
         vars:
             all:
-                subheader: cyfrowe_nps.ui.responses_subheader
-            index:
-                icon: comments
+                hook_prefix: cyfrowe_nps.admin.survey
     type: sylius.resource
 
 cyfrowe_nps_admin_configuration:
@@ -19,16 +17,14 @@ cyfrowe_nps_admin_configuration:
         alias: cyfrowe_nps.channel_configuration
         path: nps/settings
         section: admin
-        templates: "@SyliusAdmin/Crud"
+        templates: "@SyliusAdmin\\shared\\crud"
         except: ['show']
         redirect: update
         grid: cyfrowe_nps_admin_configuration
         permission: true
         vars:
             all:
-                subheader: cyfrowe_nps.ui.settings_subheader
-            index:
-                icon: cog
+                hook_prefix: cyfrowe_nps.admin.channel_configuration
     type: sylius.resource
 
 cyfrowe_nps_admin_survey_show:

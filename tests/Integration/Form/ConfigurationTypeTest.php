@@ -153,15 +153,15 @@ final class ConfigurationTypeTest extends IntegrationTestCase
 
         $html = $twig->createTemplate('{{ form_row(form.translations) }}')->render(['form' => $form->createView()]);
 
-        self::assertStringContainsString('ui styled fluid accordion', $html);
+        self::assertStringContainsString('class="accordion', $html);
         self::assertSame(
             1,
-            substr_count($html, 'class="title active"'),
+            substr_count($html, 'collapse show"'),
             'Exactly one locale section should start open.',
         );
         self::assertSame(
             count($form->get('translations')->all()),
-            substr_count($html, 'data-locale="'),
+            substr_count($html, 'class="accordion-item"'),
             'Every locale the form offers should get its own section.',
         );
     }

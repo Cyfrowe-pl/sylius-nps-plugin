@@ -10,12 +10,12 @@ use Cyfrowe\SyliusNpsPlugin\Entity\Survey;
 use Cyfrowe\SyliusNpsPlugin\Entity\SurveyStatus;
 use Cyfrowe\SyliusNpsPlugin\Nps\SurveySummary;
 use Cyfrowe\SyliusNpsPlugin\Nps\SurveySummaryProvider;
-use Doctrine\DBAL\Logging\DebugStack;
 use Sylius\Component\Grid\Definition\Filter;
 use Sylius\Component\Grid\Definition\Grid;
 use Sylius\Component\Grid\Parameters;
 use Sylius\Component\Grid\Provider\GridProviderInterface;
 use Sylius\Component\Grid\View\GridView;
+use Symfony\Bridge\Doctrine\Middleware\Debug\DebugDataHolder;
 use Tests\Cyfrowe\SyliusNpsPlugin\Integration\IntegrationTestCase;
 use Tests\Cyfrowe\SyliusNpsPlugin\Integration\SurveyFactory;
 
@@ -140,12 +140,11 @@ final class SurveySummaryProviderTest extends IntegrationTestCase
         $this->entityManager->flush();
         $this->entityManager->clear();
 
-        $stack = new DebugStack();
-        $this->entityManager->getConnection()->getConfiguration()->setSQLLogger($stack);
+        $queries = $this->startCountingQueries();
 
         $this->summary();
 
-        self::assertCount(1, $stack->queries, 'The figures are aggregated by the database, not counted in PHP.');
+        self::assertCount(1, $queries->getData()['default'] ?? [], 'The figures are aggregated by the database, not counted in PHP.');
         self::assertSame(0, $this->entityManager->getUnitOfWork()->size(), 'No record may be hydrated to produce the figures.');
     }
 
@@ -154,12 +153,11 @@ final class SurveySummaryProviderTest extends IntegrationTestCase
         $this->sentOn('2026-10-05 10:00:00');
         $this->entityManager->flush();
 
-        $stack = new DebugStack();
-        $this->entityManager->getConnection()->getConfiguration()->setSQLLogger($stack);
+        $queries = $this->startCountingQueries();
 
         $summary = $this->summary(['sentAt' => ['from' => ['date' => '2026-10-01']], 'channelCode' => 'TEST']);
 
-        self::assertCount(1, $stack->queries);
+        self::assertCount(1, $queries->getData()['default'] ?? []);
         self::assertFalse($summary->ratesWithheld);
         self::assertSame(0.0, $summary->responseRate);
     }
@@ -196,6 +194,16 @@ final class SurveySummaryProviderTest extends IntegrationTestCase
         self::assertSame(1, $summary->sent);
         self::assertFalse($summary->ratesWithheld);
         self::assertSame(0.0, $summary->responseRate);
+    }
+
+    private function startCountingQueries(): DebugDataHolder
+    {
+        $queries = self::getContainer()->get('doctrine.debug_data_holder');
+        assert($queries instanceof DebugDataHolder);
+
+        $queries->reset();
+
+        return $queries;
     }
 
     /**

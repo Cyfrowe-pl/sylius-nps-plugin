@@ -10,6 +10,7 @@ use Cyfrowe\SyliusNpsPlugin\Entity\SurveyStatus;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Contracts\Cache\CacheInterface;
 use Tests\Cyfrowe\SyliusNpsPlugin\Integration\IntegrationTestCase;
@@ -30,7 +31,10 @@ final class SendSurveysCommandTest extends IntegrationTestCase
     {
         parent::setUp();
 
-        $application = new Application(self::$kernel);
+        $kernel = self::getContainer()->get('kernel');
+        assert($kernel instanceof KernelInterface);
+
+        $application = new Application($kernel);
         $this->command = new CommandTester($application->find('nps:survey:send'));
 
         $cache = self::getContainer()->get('cache.app');
@@ -166,6 +170,8 @@ final class SendSurveysCommandTest extends IntegrationTestCase
     private function configureChannel(bool $enabled = true, int $sendHourFrom = 0, int $sendHourTo = 24): Configuration
     {
         $configuration = new Configuration();
+        $configuration->setCurrentLocale('pl_PL');
+        $configuration->setFallbackLocale('pl_PL');
         $configuration->setChannelCode(self::CHANNEL);
         $configuration->setEnabled($enabled);
         $configuration->setSendHourFrom($sendHourFrom);

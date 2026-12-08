@@ -8,6 +8,7 @@ use Cyfrowe\SyliusNpsPlugin\Entity\Configuration;
 use Cyfrowe\SyliusNpsPlugin\Entity\Survey;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\HttpKernel\KernelInterface;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Mailer\Event\MessageEvent;
 use Symfony\Component\Mime\Email;
@@ -28,7 +29,10 @@ final class NotifyCriticalCommandTest extends IntegrationTestCase
     {
         parent::setUp();
 
-        $application = new Application(self::$kernel);
+        $kernel = self::getContainer()->get('kernel');
+        assert($kernel instanceof KernelInterface);
+
+        $application = new Application($kernel);
         $this->command = new CommandTester($application->find('nps:notify:critical'));
 
         $cache = self::getContainer()->get('cache.app');
@@ -284,6 +288,8 @@ final class NotifyCriticalCommandTest extends IntegrationTestCase
     private function settings(): Configuration
     {
         $configuration = new Configuration();
+        $configuration->setCurrentLocale('pl_PL');
+        $configuration->setFallbackLocale('pl_PL');
         $configuration->setChannelCode(self::CHANNEL);
         $configuration->setNotifyEmail('complaints@example.com');
 

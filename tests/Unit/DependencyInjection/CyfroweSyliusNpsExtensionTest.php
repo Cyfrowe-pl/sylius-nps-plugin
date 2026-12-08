@@ -117,6 +117,16 @@ final class CyfroweSyliusNpsExtensionTest extends TestCase
         self::assertFalse($container->hasExtension('winzou_state_machine'));
     }
 
+    public function testTheSummaryIsHookedAboveTheListOfResponses(): void
+    {
+        $hooks = $this->preparedContainer([])->getExtensionConfig('sylius_twig_hooks')[0]['hooks'] ?? [];
+
+        self::assertSame(
+            '@CyfroweSyliusNpsPlugin/admin/survey/_summary.html.twig',
+            $hooks['cyfrowe_nps.admin.survey.index.content.grid']['nps_summary']['template'] ?? null,
+        );
+    }
+
     /** @param array<string, mixed> $config */
     private function preparedContainer(array $config): ContainerBuilder
     {
@@ -172,8 +182,8 @@ final class CyfroweSyliusNpsExtensionTest extends TestCase
     {
         $container = $this->containerFor([]);
 
-        self::assertSame('@SyliusShop/Email/layout.html.twig', $container->getParameter('cyfrowe_nps.email.layout'));
-        self::assertSame('@SyliusShop/layout.html.twig', $container->getParameter('cyfrowe_nps.shop.layout'));
+        self::assertSame('@SyliusShop/email/layout.html.twig', $container->getParameter('cyfrowe_nps.email.layout'));
+        self::assertSame('@SyliusShop/shared/layout/base.html.twig', $container->getParameter('cyfrowe_nps.shop.layout'));
     }
 
     public function testAShopCanWrapBothInItsOwnLayout(): void
